@@ -938,6 +938,14 @@ progress {
   --bs-breakpoint-xxl: 1400px;
 }
 
+/* Overlay defaults - cambia estas variables para ajustar globalmente */
+:root {
+  --portfolio-overlay-inset: 10px;
+  --portfolio-overlay-padding: 12px 16px;
+  --portfolio-overlay-height: calc(100% - 20px);
+  --portfolio-overlay-gap: 12px; /* gap between title/desc/actions */
+}
+
 .row {
   --bs-gutter-x: 1.5rem;
   --bs-gutter-y: 0;
@@ -12327,6 +12335,157 @@ p {
   height: calc(100% - 60px);
   top: 30px;
   left: 30px;
+}
+.portfolio-item .portfolio-overlay {
+  /* Overlay sizing is controlled with CSS variables below. Default values
+     can be overridden globally or per-overlay using the utility classes
+     .portfolio-overlay--small/.portfolio-overlay--medium/.portfolio-overlay--full */
+  position: absolute !important;
+  inset: var(--portfolio-overlay-inset, 10px) !important; /* 10px margin from each side to reveal rounded corners */
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: var(--portfolio-overlay-padding, 12px 16px);
+  row-gap: var(--portfolio-overlay-gap, 12px);
+  background: rgba(7,10,18,0.72);
+  backdrop-filter: blur(3px);
+  color: #fff;
+  z-index: 999;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.28s ease, transform 0.28s ease;
+  text-align: center;
+  border-radius: 10px;
+  overflow: hidden;
+  height: var(--portfolio-overlay-height, calc(100% - 20px));
+}
+.portfolio-item:hover .portfolio-overlay,
+.portfolio-item.active .portfolio-overlay,
+.portfolio-item:focus-within .portfolio-overlay {
+  display: flex;
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+.portfolio-item .portfolio-title {
+  font-weight: 600;
+  margin-bottom: 8px; /* slightly bigger gap between title and description */
+  font-size: 1rem;
+  letter-spacing: 0.4px;
+  text-shadow: 0 4px 16px rgba(0,0,0,0.6);
+}
+.portfolio-item .portfolio-actions {
+  gap: 8px;
+}
+
+/* Spacing and sizing control */
+/* small: more margins (overlay smaller) | medium: default | full: overlay covers the whole card */
+.portfolio-overlay--small { --portfolio-overlay-inset: 16px; --portfolio-overlay-padding: 10px 12px; --portfolio-overlay-height: calc(100% - 32px); --portfolio-overlay-gap: 8px; } 
+.portfolio-overlay--medium { --portfolio-overlay-inset: 10px; --portfolio-overlay-padding: 12px 16px; --portfolio-overlay-height: calc(100% - 20px); --portfolio-overlay-gap: 12px; } 
+.portfolio-overlay--full { --portfolio-overlay-inset: 0px; --portfolio-overlay-padding: 14px 18px; --portfolio-overlay-height: 100%; --portfolio-overlay-gap: 14px; border-radius: 8px;}
+
+/* Vertical content placement: center or bottom */
+.portfolio-overlay--bottom { align-items: flex-end; justify-content: flex-end; padding-bottom: 18px;}
+
+/* Styled outline button consistent with site primary color */
+.btn-portfolio-outline {
+  background: transparent;
+  border: 1px solid rgba(255,255,255,0.18);
+  color: #ffffff;
+  border-radius: 40px;
+  padding: 6px 14px;
+  transition: transform 160ms ease, box-shadow 160ms ease, background 160ms ease;
+}
+.btn-portfolio-outline:hover,
+.btn-portfolio-outline:focus {
+  background: rgba(57,49,219,0.12);
+  transform: translateY(-3px);
+  box-shadow: 0 8px 18px rgba(57,49,219,0.12);
+  color: white;
+}
+
+.btn-portfolio-outline i{
+  margin-right: 6px;
+}
+
+/* Solid primary button with slight gloss */
+.btn-portfolio-solid {
+  background: linear-gradient(180deg,#4a40e6,#3931db);
+  border: none;
+  color: #fff;
+  border-radius: 40px;
+  padding: 6px 14px;
+  transition: transform 160ms ease, box-shadow 160ms ease, filter 160ms ease;
+}
+.btn-portfolio-solid:hover,
+.btn-portfolio-solid:focus {
+  transform: translateY(-3px) scale(1.02);
+  box-shadow: 0 12px 28px rgba(57,49,219,0.18);
+  filter: brightness(1.03);
+}
+
+/* Staggered reveal for overlay children */
+.portfolio-item .portfolio-title,
+.portfolio-item .portfolio-desc,
+.portfolio-item .portfolio-actions {
+  transition: opacity 0.35s ease, transform 0.35s ease;
+  opacity: 0;
+  transform: translateY(6px);
+}
+.portfolio-item:hover .portfolio-title,
+.portfolio-item.active .portfolio-title,
+.portfolio-item:focus-within .portfolio-title {
+  opacity: 1;
+  transform: translateY(0);
+  transition-delay: 0.06s;
+}
+.portfolio-item:hover .portfolio-desc,
+.portfolio-item.active .portfolio-desc,
+.portfolio-item:focus-within .portfolio-desc {
+  opacity: 1;
+  transform: translateY(0);
+  transition-delay: 0.11s;
+}
+.portfolio-item:hover .portfolio-actions,
+.portfolio-item.active .portfolio-actions,
+.portfolio-item:focus-within .portfolio-actions {
+  opacity: 1;
+  transform: translateY(0);
+  transition-delay: 0.16s;
+}
+
+@media (max-width: 767.98px) {
+  .portfolio-item .portfolio-overlay {
+    padding: 14px;
+    border-radius: 6px;
+    justify-content: center;
+  }
+  .portfolio-item .portfolio-title { font-size: 0.95rem; }
+  .portfolio-item .portfolio-desc { font-size: 0.85rem; }
+  .portfolio-item .portfolio-actions { flex-direction: column; gap: 10px; }
+  .portfolio-item .portfolio-actions .btn { width: 100%; }
+}
+.portfolio-item .portfolio-desc {
+  margin-bottom: 14px; /* increase gap between description and actions */
+  font-size: 0.9rem;
+}
+.portfolio-item .portfolio-actions .btn {
+  min-width: 90px;
+  font-size: 0.85rem;
+  padding: 7px 14px; /* slightly larger click targets */
+}
+.portfolio-item .portfolio-actions {
+  margin-top: 2px; /* small spacing above actions */
+}
+.portfolio-item .img-fluid {
+  transition: transform 0.5s ease;
+  display: block;
+  z-index: 1; /* ensure image is below overlay */
+}
+.portfolio-item:hover .img-fluid,
+.portfolio-item.active .img-fluid {
+  transform: scale(1.04);
 }
 
 .testimonial-carousel .owl-dots {

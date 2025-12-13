@@ -90,5 +90,37 @@
         return false;
     });
     
+    // Portfolio overlay toggle for touch devices and keyboard accessibility
+    $('.portfolio-item').on('click', function (e) {
+        // Don't toggle when clicking a link or button inside the overlay
+        if ($(e.target).closest('a, button, .portfolio-actions').length) return;
+        $(this).toggleClass('active');
+    });
+
+    // Ensure overlays are closed on load (avoid accidental focus showing overlays)
+    $(window).on('load', function () {
+        $('.portfolio-item.active').removeClass('active');
+        // If any portfolio item accidentally receives focus on load, blur it
+        $('.portfolio-item:focus').each(function () { this.blur(); });
+    });
+
+    // Close overlays when clicking outside
+    $(document).on('click touchend', function (e) {
+        if (!$(e.target).closest('.portfolio-item').length) {
+            $('.portfolio-item.active').removeClass('active');
+        }
+    });
+
+    // Keyboard accessibility: Enter/Space to toggle, Escape to close
+    $('.portfolio-item').on('keydown', function (e) {
+        if (e.key === 'Escape') {
+            $(this).removeClass('active');
+        }
+        if (e.key === 'Enter' || e.key === ' ') {
+            $(this).toggleClass('active');
+            e.preventDefault();
+        }
+    });
+    
 })(jQuery);
 
