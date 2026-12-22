@@ -97,6 +97,17 @@ section, footer {
 .links .btn { padding-inline: 24px; border: 1px solid var(--soft); border-radius: 100px; font-weight: 600; text-decoration: none; transition: background-color 0.2s, box-shadow 0.2s; }
 .links .btn:hover { background: var(--indigo); color: #fff; box-shadow: 0 0 28px rgb(79 71 245 / 0.6); }
 
+/* About */
+.about { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 32px clamp(32px, 6vw, 72px); align-items: start; }
+.bio { display: grid; gap: 16px; font-size: 1.1rem; }
+.bio p + p { color: var(--muted); }
+.facts { display: grid; gap: 14px; margin: 0; padding-left: 24px; border-left: 2px solid var(--indigo); }
+.facts dt { color: var(--soft); font-size: 0.88rem; }
+.facts dd { margin: 0; font-weight: 600; }
+.open::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 8px; border-radius: 50%; background: #45d19a; box-shadow: 0 0 10px #45d19a; }
+.does { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 32px; margin: 44px 0 0; padding: 0; list-style: none; }
+.does p { margin-top: 6px; color: var(--muted); }
+
 /* Work: a light follows the pointer inside each tile */
 .tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
 .tile {
@@ -173,13 +184,17 @@ footer h2 { margin-bottom: 14px; }
   .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 600px) {
-  .tiles, .bars { grid-template-columns: minmax(0, 1fr); }
+  .tiles, .bars, .about, .does { grid-template-columns: minmax(0, 1fr); }
   .wide { grid-column: auto; flex-direction: column; }
   .wide .text { padding: 24px 22px 0; }
   .wide img { align-self: center; width: 74%; margin: 24px 0 -120px; }
   .path::before, .path::after { left: 22px; }
   .path li, .path li:nth-child(even) { width: 100%; margin: 0; padding: 6px 0 14px 66px; text-align: left; }
   .path .dot, .path li:nth-child(even) .dot { left: 0; right: auto; }
+}
+@media (max-width: 370px) {
+  .dock { gap: 2px; }
+  .dock a { width: 42px; height: 44px; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
