@@ -1,126 +1,168 @@
-(function ($) {
-    "use strict";
+// Particle network behind the page. Replaces the 13.5 MB background video.
+(() => {
+  const canvas = document.getElementById("network");
+  const ctx = canvas && canvas.getContext("2d");
+  if (!ctx) return;
 
-    // Navbar on scrolling
-    // $(window).scroll(function () {
-    //     if ($(this).scrollTop() > 200) {
-    //         $('.navbar').fadeIn('slow').css('display', 'flex');
-    //     } else {
-    //         $('.navbar').fadeOut('slow').css('display', 'none');
-    //     }
-    // });
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  const LINK = 150; // max distance between linked nodes, in px
+  let width = 0;
+  let height = 0;
+  let nodes = [];
+  let visible = true;
+  let frame = 0;
 
+  function resize() {
+    const ratio = Math.min(devicePixelRatio || 1, 2);
+    width = canvas.clientWidth;
+    height = canvas.clientHeight;
+    canvas.width = width * ratio;
+    canvas.height = height * ratio;
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
 
-    // Smooth scrolling on the navbar links
-    $(".navbar-nav a").on('click', function (event) {
-        if (this.hash !== "") {
-            event.preventDefault();
-            
-            $('html, body').animate({
-                scrollTop: $(this.hash).offset().top - 45
-            }, 1500, 'easeInOutExpo');
-            
-            if ($(this).parents('.navbar-nav').length) {
-                $('.navbar-nav .active').removeClass('active');
-                $(this).closest('a').addClass('active');
-            }
-        }
-    });
+    const count = Math.min(70, Math.round((width * height) / 13000));
+    nodes = Array.from({ length: count }, () => ({
+      x: Math.random() * width,
+      y: Math.random() * height,
+      vx: (Math.random() - 0.5) * 0.3,
+      vy: (Math.random() - 0.5) * 0.3,
+      r: 1 + Math.random() * 2,
+    }));
+    draw();
+  }
 
-
-    // Typed Initiate
-    if ($('.typed-text-output').length == 1) {
-        var typed_strings = $('.typed-text').text();
-        var typed = new Typed('.typed-text-output', {
-            strings: typed_strings.split(', '),
-            typeSpeed: 100,
-            backSpeed: 20,
-            smartBackspace: false,
-            loop: true
-        });
+  function draw() {
+    ctx.clearRect(0, 0, width, height);
+    for (let i = 0; i < nodes.length; i++) {
+      const a = nodes[i];
+      for (let j = i + 1; j < nodes.length; j++) {
+        const b = nodes[j];
+        const distance = Math.hypot(a.x - b.x, a.y - b.y);
+        if (distance > LINK) continue;
+        ctx.strokeStyle = `rgba(87, 79, 255, ${(1 - distance / LINK) * 0.4})`;
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+        ctx.stroke();
+      }
+      ctx.fillStyle = "rgba(130, 124, 255, 0.6)";
+      ctx.beginPath();
+      ctx.arc(a.x, a.y, a.r, 0, Math.PI * 2);
+      ctx.fill();
     }
+  }
 
+  function tick() {
+    for (const n of nodes) {
+      n.x += n.vx;
+      n.y += n.vy;
+      if (n.x < 0 || n.x > width) n.vx *= -1;
+      if (n.y < 0 || n.y > height) n.vy *= -1;
+    }
+    draw();
+    frame = requestAnimationFrame(tick);
+  }
 
-    // Modal Video
-    $(document).ready(function () {
-        var $videoSrc;
-        $('.btn-play').click(function () {
-            $videoSrc = $(this).data("src");
-        });
-        console.log($videoSrc);
+  // Animate only while the canvas is on screen and motion is allowed
+  function update() {
+    cancelAnimationFrame(frame);
+    if (visible && !reduced.matches) frame = requestAnimationFrame(tick);
+  }
 
-        $('#videoModal').on('shown.bs.modal', function (e) {
-            $("#video").attr('src', $videoSrc + "?autoplay=1&amp;modestbranding=1&amp;showinfo=0");
-        })
+  new ResizeObserver(resize).observe(canvas);
+  new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    update();
+  }).observe(canvas);
+  reduced.addEventListener("change", update);
+})();
 
-        $('#videoModal').on('hide.bs.modal', function (e) {
-            $("#video").attr('src', $videoSrc);
-        })
+// Page interactions
+(() => {
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // Typed roles in the hero
+  const typed = document.getElementById("typed");
+  const roles = ["WordPress plugin developer", "Web developer", "Apps developer", "SEO"];
+  if (!reduced) {
+    typed.classList.add("typing");
+    let role = 0;
+    let length = roles[0].length;
+    let step = -1;
+    const type = () => {
+      length += step;
+      typed.textContent = roles[role].slice(0, length);
+      let delay = step > 0 ? 80 : 35;
+      if (length === 0) {
+        role = (role + 1) % roles.length;
+        step = 1;
+      } else if (length === roles[role].length) {
+        step = -1;
+        delay = 2000;
+      }
+      setTimeout(type, delay);
+    };
+    setTimeout(type, 2000);
+  }
+
+  // Light that follows the pointer inside each tile
+  for (const tile of document.querySelectorAll(".tile")) {
+    tile.addEventListener("pointermove", (event) => {
+      const box = tile.getBoundingClientRect();
+      tile.style.setProperty("--x", `${event.clientX - box.left}px`);
+      tile.style.setProperty("--y", `${event.clientY - box.top}px`);
     });
+  }
 
+  // Skill bars: fill and count up when they come into view
+  const bars = document.querySelector(".bars");
+  const skills = [...bars.children].map((item) => {
+    const label = document.createElement("span");
+    const value = Number(item.style.getPropertyValue("--v"));
+    label.textContent = `${value}%`;
+    item.append(label);
+    return { label, value };
+  });
+  if (!reduced) {
+    bars.classList.add("wait");
+    const watcher = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      watcher.disconnect();
+      bars.classList.remove("wait");
+      const start = performance.now();
+      const count = () => {
+        const progress = Math.min(1, (performance.now() - start) / 1400);
+        const eased = 1 - (1 - progress) ** 3;
+        for (const { label, value } of skills) label.textContent = `${Math.round(value * eased)}%`;
+        if (progress < 1) setTimeout(count, 30);
+      };
+      count();
+    }, { threshold: 0.25 });
+    watcher.observe(bars);
+  }
 
-    // Scroll to Bottom
-    $(window).scroll(function () {
-        if ($(this).scrollTop() > 100) {
-            $('.scroll-to-bottom').fadeOut('slow');
-        } else {
-            $('.scroll-to-bottom').fadeIn('slow');
-        }
+  // Current section in the side menu, and progress of the path line
+  const links = [...document.querySelectorAll(".dock a")];
+  const targets = links.map((link) => document.querySelector(link.hash));
+  const path = document.querySelector(".path");
+  const onScroll = () => {
+    const middle = innerHeight / 2;
+    let current = 0;
+    targets.forEach((target, i) => {
+      if (target.getBoundingClientRect().top <= middle) current = i;
     });
-
-
-    // Skills
-    $('.skill').waypoint(function () {
-        $('.progress .progress-bar').each(function () {
-            $(this).css("width", $(this).attr("aria-valuenow") + '%');
-        });
-    }, {offset: '80%'});
-
-    
-    // Back to top button
-    $(window).scroll(function () {
-        if ($(this).scrollTop() > 200) {
-            $('.back-to-top').fadeIn('slow');
-        } else {
-            $('.back-to-top').fadeOut('slow');
-        }
+    if (scrollY > 0 && scrollY + innerHeight >= document.documentElement.scrollHeight - 4) current = links.length - 1;
+    links.forEach((link, i) => {
+      if (i === current) link.setAttribute("aria-current", "true");
+      else link.removeAttribute("aria-current");
     });
-    $('.back-to-top').click(function () {
-        $('html, body').animate({scrollTop: 0}, 1500, 'easeInOutExpo');
-        return false;
-    });
-    
-    // Portfolio overlay toggle for touch devices and keyboard accessibility
-    $('.portfolio-item').on('click', function (e) {
-        // Don't toggle when clicking a link or button inside the overlay
-        if ($(e.target).closest('a, button, .portfolio-actions').length) return;
-        $(this).toggleClass('active');
-    });
-
-    // Ensure overlays are closed on load (avoid accidental focus showing overlays)
-    $(window).on('load', function () {
-        $('.portfolio-item.active').removeClass('active');
-        // If any portfolio item accidentally receives focus on load, blur it
-        $('.portfolio-item:focus').each(function () { this.blur(); });
-    });
-
-    // Close overlays when clicking outside
-    $(document).on('click touchend', function (e) {
-        if (!$(e.target).closest('.portfolio-item').length) {
-            $('.portfolio-item.active').removeClass('active');
-        }
-    });
-
-    // Keyboard accessibility: Enter/Space to toggle, Escape to close
-    $('.portfolio-item').on('keydown', function (e) {
-        if (e.key === 'Escape') {
-            $(this).removeClass('active');
-        }
-        if (e.key === 'Enter' || e.key === ' ') {
-            $(this).toggleClass('active');
-            e.preventDefault();
-        }
-    });
-    
-})(jQuery);
-
+    if (!reduced) {
+      const box = path.getBoundingClientRect();
+      const fill = Math.min(1, Math.max(0, (innerHeight * 0.7 - box.top) / box.height));
+      path.style.setProperty("--fill", fill);
+    }
+  };
+  addEventListener("scroll", onScroll, { passive: true });
+  addEventListener("resize", onScroll);
+  onScroll();
+})();
